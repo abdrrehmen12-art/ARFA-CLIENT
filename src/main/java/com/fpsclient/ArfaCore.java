@@ -46,11 +46,11 @@ public class ArfaCore implements IFMLLoadingPlugin {
             try { p.load(in); } finally { in.close(); }
         }
         // 'enabled' is left alone so you can still switch the splash off yourself
-        p.setProperty("background", "0D0B18");
-        p.setProperty("font", "FFFFFF");
-        p.setProperty("barBorder", "3A3A48");
-        p.setProperty("bar", "8B40F2");
-        p.setProperty("barBackground", "15121F");
+        p.setProperty("background", "0x0D0B18");
+        p.setProperty("font", "0xFFFFFF");
+        p.setProperty("barBorder", "0x3A3A48");
+        p.setProperty("bar", "0x8B40F2");
+        p.setProperty("barBackground", "0x15121F");
         p.setProperty("logoTexture", "arfa:textures/gui/logo.png");
         p.setProperty("forgeTexture", "arfa:textures/gui/blank.png");
         p.setProperty("forgeFallbackTexture", "arfa:textures/gui/blank.png");
