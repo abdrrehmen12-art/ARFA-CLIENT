@@ -1,0 +1,9 @@
+[{
+  "modid": "fpsclient",
+  "name": "ARFA Client",
+  "description": "FPS boost, FPS/CPS counters, keystrokes, own nametag and emotes.",
+  "version": "${version}",
+  "mcversion": "1.8.9",
+  "authorList": [],
+  "credits": ""
+}]
