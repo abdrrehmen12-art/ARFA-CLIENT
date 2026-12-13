@@ -19,7 +19,9 @@ public class BoostTweaks {
         // VBOs left alone: they can glitch on mobile GL translation layers
         gs.enableVsync = false;
         gs.limitFramerate = 260;         // unlimited
-        if (gs.renderDistanceChunks > 6) gs.renderDistanceChunks = 6;
+        if (gs.renderDistanceChunks > 4) gs.renderDistanceChunks = 4;
+        Settings.cullEntities = true;
+        Settings.save();
 
         Display.setVSyncEnabled(false);
         gs.saveOptions();

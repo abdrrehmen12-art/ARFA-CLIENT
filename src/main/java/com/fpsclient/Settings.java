@@ -12,6 +12,7 @@ public class Settings {
     public static boolean toggleSprint = false;
     public static boolean noHurtCam = true;
     public static boolean oldAnimations = true;
+    public static boolean cullEntities = true;
 
     /** HUD element positions / scales, indexed by Hud.FPS, Hud.CPS, Hud.KEYS, Hud.SPRINT. */
     public static final int[] DEF_X = {4, 4, 4, 4};
@@ -31,6 +32,7 @@ public class Settings {
         toggleSprint = cfg.get("hud", "toggleSprint", false).getBoolean();
         noHurtCam = cfg.get("hud", "noHurtCam", true).getBoolean();
         oldAnimations = cfg.get("hud", "oldAnimations", true).getBoolean();
+        cullEntities = cfg.get("hud", "cullEntities", true).getBoolean();
         for (int i = 0; i < Hud.COUNT; i++) {
             x[i] = cfg.get("layout", "x" + i, DEF_X[i]).getInt();
             y[i] = cfg.get("layout", "y" + i, DEF_Y[i]).getInt();
@@ -48,6 +50,7 @@ public class Settings {
         cfg.get("hud", "toggleSprint", false).set(toggleSprint);
         cfg.get("hud", "noHurtCam", true).set(noHurtCam);
         cfg.get("hud", "oldAnimations", true).set(oldAnimations);
+        cfg.get("hud", "cullEntities", true).set(cullEntities);
         for (int i = 0; i < Hud.COUNT; i++) {
             cfg.get("layout", "x" + i, DEF_X[i]).set(x[i]);
             cfg.get("layout", "y" + i, DEF_Y[i]).set(y[i]);

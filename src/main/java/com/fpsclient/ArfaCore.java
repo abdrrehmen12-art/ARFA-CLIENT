@@ -46,15 +46,15 @@ public class ArfaCore implements IFMLLoadingPlugin {
             try { p.load(in); } finally { in.close(); }
         }
         // 'enabled' is left alone so you can still switch the splash off yourself
-        // clean look: text, bar outline and memory bar blend into the background
-        p.setProperty("background", "0x0D0B18");
-        p.setProperty("font", "0x0D0B18");
-        p.setProperty("barBorder", "0x0D0B18");
-        p.setProperty("barBackground", "0x1A1630");
-        p.setProperty("bar", "0x8B40F2");
-        p.setProperty("memoryGood", "0x0D0B18");
-        p.setProperty("memoryWarn", "0x0D0B18");
-        p.setProperty("memoryLow", "0x0D0B18");
+        // Lunar-like look: dark teal background, white text, slim bar, no memory bar
+        p.setProperty("background", "0x0C1822");
+        p.setProperty("font", "0xFFFFFF");
+        p.setProperty("barBorder", "0x0C1822");
+        p.setProperty("barBackground", "0x2A3A48");
+        p.setProperty("bar", "0xFFFFFF");
+        p.setProperty("memoryGood", "0x0C1822");
+        p.setProperty("memoryWarn", "0x0C1822");
+        p.setProperty("memoryLow", "0x0C1822");
         p.setProperty("logoTexture", "arfa:textures/gui/logo.png");
         p.setProperty("forgeTexture", "arfa:textures/gui/blank.png");
         p.setProperty("forgeFallbackTexture", "arfa:textures/gui/blank.png");

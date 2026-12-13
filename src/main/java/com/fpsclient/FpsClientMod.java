@@ -53,6 +53,7 @@ public class FpsClientMod {
         MinecraftForge.EVENT_BUS.register(new MenuHooks());
         MinecraftForge.EVENT_BUS.register(new OldAnimations());
         MinecraftForge.EVENT_BUS.register(new FreeLook());
+        MinecraftForge.EVENT_BUS.register(new EntityCulling());
         MobileSupport mobile = new MobileSupport();
         MinecraftForge.EVENT_BUS.register(mobile);
         ClientCommandHandler.instance.registerCommand(mobile);

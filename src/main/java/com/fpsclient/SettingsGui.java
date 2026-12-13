@@ -8,9 +8,9 @@ import net.minecraft.client.gui.GuiScreen;
 
 /** Main ARFA Client menu. */
 public class SettingsGui extends GuiScreen {
-    private static final int PW = 260, PH = 258;
+    private static final int PW = 260, PH = 280;
     private static final String[] NAMES = {
-            "FPS counter", "CPS counter", "Keystrokes", "Own nametag", "Toggle sprint", "No hurt cam", "1.7 animations"};
+            "FPS counter", "CPS counter", "Keystrokes", "Own nametag", "Toggle sprint", "No hurt cam", "1.7 animations", "Hide far entities"};
     private static final String[] BUTTONS = {"Edit HUD", "Emotes", "FPS boost"};
 
     private int px, py;
@@ -30,7 +30,8 @@ public class SettingsGui extends GuiScreen {
             case 3: return Settings.ownNametag;
             case 4: return Settings.toggleSprint;
             case 5: return Settings.noHurtCam;
-            default: return Settings.oldAnimations;
+            case 6: return Settings.oldAnimations;
+            default: return Settings.cullEntities;
         }
     }
 
@@ -42,7 +43,8 @@ public class SettingsGui extends GuiScreen {
             case 3: Settings.ownNametag = !Settings.ownNametag; break;
             case 4: Settings.toggleSprint = !Settings.toggleSprint; break;
             case 5: Settings.noHurtCam = !Settings.noHurtCam; break;
-            default: Settings.oldAnimations = !Settings.oldAnimations; break;
+            case 6: Settings.oldAnimations = !Settings.oldAnimations; break;
+            default: Settings.cullEntities = !Settings.cullEntities; break;
         }
         Settings.save();
     }
