@@ -66,11 +66,11 @@ public class Hud {
 
     /** Unscaled size of an element, used by the HUD editor for hit-testing. */
     public static int width(Minecraft mc, int id) {
-        return id == KEYS ? 70 : mc.fontRendererObj.getStringWidth(text(id));
+        return id == KEYS ? 70 : mc.fontRendererObj.getStringWidth(text(id)) + 10;
     }
 
     public static int height(int id) {
-        return id == KEYS ? 88 : 9;
+        return id == KEYS ? 88 : 13;
     }
 
     /** Draw an element at its saved position and scale. */
@@ -88,7 +88,9 @@ public class Hud {
         if (id == KEYS) {
             drawKeystrokes(mc, fr);
         } else {
-            fr.drawStringWithShadow(text(id), 0, 0, 0xFFFFFF);
+            String t = text(id);
+            Ui.rrect(0, 0, fr.getStringWidth(t) + 10, 13, 4, 0x70000000);
+            fr.drawString(t, 5, 3, 0xFFFFFF);
         }
     }
 
@@ -114,7 +116,7 @@ public class Hud {
     }
 
     private static void key(FontRenderer fr, int x, int y, int w, int h, String label, boolean pressed) {
-        Gui.drawRect(x, y, x + w, y + h, pressed ? 0x99FFFFFF : 0x66000000);
+        Ui.rrect(x, y, x + w, y + h, 3, pressed ? 0x99FFFFFF : 0x70000000);
         if (!label.isEmpty()) {
             fr.drawString(label, x + (w - fr.getStringWidth(label)) / 2, y + (h - 8) / 2,
                     pressed ? 0x000000 : 0xFFFFFF);
@@ -122,7 +124,7 @@ public class Hud {
     }
 
     private static void mouseKey(FontRenderer fr, int x, int y, int w, int h, String label, int cps, boolean pressed) {
-        Gui.drawRect(x, y, x + w, y + h, pressed ? 0x99FFFFFF : 0x66000000);
+        Ui.rrect(x, y, x + w, y + h, 3, pressed ? 0x99FFFFFF : 0x70000000);
         int main = pressed ? 0x000000 : 0xFFFFFF;
         int sub = pressed ? 0x444444 : 0xAAAAAA;
         fr.drawString(label, x + (w - fr.getStringWidth(label)) / 2, y + 4, main);

@@ -22,7 +22,7 @@ public class Settings {
 
     /** HUD element positions / scales, indexed by Hud.FPS, Hud.CPS, Hud.KEYS, Hud.SPRINT. */
     public static final int[] DEF_X = {4, 4, 4, 4};
-    public static final int[] DEF_Y = {4, 16, 32, 124};
+    public static final int[] DEF_Y = {4, 20, 38, 130};
     public static final int[] x = DEF_X.clone();
     public static final int[] y = DEF_Y.clone();
     public static final float[] scale = {1F, 1F, 1F, 1F};

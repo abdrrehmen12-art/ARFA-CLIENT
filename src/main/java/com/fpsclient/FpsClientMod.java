@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-@Mod(modid = FpsClientMod.MODID, name = "ARFA Client", version = "1.0",
+@Mod(modid = FpsClientMod.MODID, name = "ARFA Client", version = "2.0",
         clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class FpsClientMod {
     public static final String MODID = "fpsclient";
@@ -29,7 +29,7 @@ public class FpsClientMod {
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
-        org.lwjgl.opengl.Display.setTitle("ARFA CLIENT");
+        org.lwjgl.opengl.Display.setTitle("ARFA CLIENT 2.0");
         Minecraft mc = Minecraft.getMinecraft();
         Settings.load(new File(mc.mcDataDir, "config/fpsclient.cfg"));
         ArfaNet.start();

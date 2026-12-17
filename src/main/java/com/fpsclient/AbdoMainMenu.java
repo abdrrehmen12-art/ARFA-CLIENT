@@ -80,7 +80,7 @@ public class AbdoMainMenu extends GuiScreen {
             GlStateManager.scale(ts, ts, 1F);
             fr.drawString(title, 0, 0, (tAlpha << 24) | 0xFFFFFF);
             GlStateManager.popMatrix();
-            String sub = "Version 1.8.9";
+            String sub = "VERSION 2.0   -   MINECRAFT 1.8.9";
             fr.drawString(sub, cx - fr.getStringWidth(sub) / 2, cy - 32, (tAlpha << 24) | Ui.MUTED);
         }
 
@@ -107,7 +107,7 @@ public class AbdoMainMenu extends GuiScreen {
             }
         }
 
-        fr.drawString("ARFA Client 1.0", 6, height - 12, Ui.MUTED);
+        fr.drawString("ARFA Client 2.0", 6, height - 12, Ui.MUTED);
     }
 
     private void drawOrbs(float t) {

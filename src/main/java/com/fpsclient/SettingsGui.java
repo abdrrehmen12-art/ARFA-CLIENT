@@ -113,7 +113,7 @@ public class SettingsGui extends GuiScreen {
 
         Ui.rrect(px - 1, py - 1, px + PW + 1, py + PH + 1, 9, 0x44FFFFFF);
         Ui.rrect(px, py, px + PW, py + PH, 8, Ui.BG);
-        Ui.header(fr, px, py, PW, "MODS  -  press Right Shift to open");
+        Ui.header(fr, px, py, PW, "MODS  -  version 2.0");
 
         // tabs
         for (int i = 0; i < TABS.length; i++) {
