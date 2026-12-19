@@ -16,8 +16,8 @@ import net.minecraftforge.fml.client.GuiModList;
 /** Animated title screen: drifting stars, glowing orbs, floating logo, sliding buttons. */
 public class AbdoMainMenu extends GuiScreen {
     private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Mods", "Quit Game"};
-    private static final int BW = 200, BH = 24, GAP = 6;
-    private static final int STARS = 90;
+    private static final int BW = 200, BH = 26, GAP = 6;
+    private static final int STARS = 45;
 
     private final long opened = Minecraft.getSystemTime();
     private final float[] hover = new float[LABELS.length];
@@ -39,8 +39,20 @@ public class AbdoMainMenu extends GuiScreen {
         }
     }
 
-    private int bx() { return width / 2 - BW / 2; }
-    private int by(int i) { return height / 2 - 6 + i * (BH + GAP); }
+    private static final int SW = 64; // small button width (Options / Mods / Quit)
+
+    /** x of button i. 0,1 = full width; 2,3,4 = small row. */
+    private int bx(int i) {
+        if (i < 2) return width / 2 - BW / 2;
+        return width / 2 - (3 * SW + 2 * GAP) / 2 + (i - 2) * (SW + GAP);
+    }
+    private int bw(int i) { return i < 2 ? BW : SW; }
+    private int bh(int i) { return i < 2 ? 26 : 22; }
+    private int by(int i) {
+        int top = height / 2 - 2;
+        if (i < 2) return top + i * (26 + GAP);
+        return top + 2 * (26 + GAP) + 2;
+    }
 
     private static float clamp01(float v) { return Math.max(0F, Math.min(1F, v)); }
 
@@ -63,25 +75,25 @@ public class AbdoMainMenu extends GuiScreen {
         float intro = easeOut(t / 0.8F);
         int bob = (int) Math.round(Math.sin(t * 1.6F) * 2.5F);
         float pulse = 0.5F + 0.5F * (float) Math.sin(t * 1.3F);
-        int logoY = cy - 138 + bob - (int) ((1F - intro) * 16F);
+        int logoY = cy - 124 + bob - (int) ((1F - intro) * 16F);
         for (int k = 0; k < 5; k++) {
             int rad = 52 + k * 9;
-            Ui.circle(cx, logoY + 36, rad, Ui.alpha(0x338B40F2, intro * (0.35F + 0.4F * pulse) * (1F - k / 5F)));
+            Ui.circle(cx, logoY + 36, rad, Ui.alpha(0x238B40F2, intro * (0.3F + 0.3F * pulse) * (1F - k / 5F)));
         }
         Ui.logo(cx - 36, logoY, 72);
 
         // title + subtitle fade in
-        String title = "ARFA CLIENT";
-        float ts = 2.2F;
+        String title = "A R F A   C L I E N T";
+        float ts = 1.8F;
         int tAlpha = (int) (255 * easeOut((t - 0.15F) / 0.6F));
         if (tAlpha > 4) {
             GlStateManager.pushMatrix();
-            GlStateManager.translate(cx - fr.getStringWidth(title) * ts / 2F, cy - 58, 0F);
+            GlStateManager.translate(cx - fr.getStringWidth(title) * ts / 2F, cy - 54, 0F);
             GlStateManager.scale(ts, ts, 1F);
             fr.drawString(title, 0, 0, (tAlpha << 24) | 0xFFFFFF);
             GlStateManager.popMatrix();
-            String sub = "VERSION 2.0   -   MINECRAFT 1.8.9";
-            fr.drawString(sub, cx - fr.getStringWidth(sub) / 2, cy - 32, (tAlpha << 24) | Ui.MUTED);
+            String sub = "2.0   -   MINECRAFT 1.8.9";
+            fr.drawString(sub, cx - fr.getStringWidth(sub) / 2, cy - 34 + 12, (tAlpha << 24) | Ui.MUTED);
         }
 
         // buttons: staggered slide-up + fade, smooth hover
@@ -89,12 +101,12 @@ public class AbdoMainMenu extends GuiScreen {
             float appear = easeOut((t - 0.3F - i * 0.08F) / 0.45F);
             if (appear <= 0.01F) continue;
 
-            boolean over = Ui.hit(mx, my, bx(), by(i), BW, BH);
+            boolean over = Ui.hit(mx, my, bx(i), by(i), bw(i), bh(i));
             hover[i] += ((over ? 1F : 0F) - hover[i]) * 0.25F;
             float h = hover[i];
 
             int grow = (int) (h * 3F);
-            int x = bx() - grow, w = BW + grow * 2;
+            int x = bx(i) - grow, w = bw(i) + grow * 2, BH = bh(i);
             int y = by(i) + (int) ((1F - appear) * 14F);
 
             int base = i == 0 ? Ui.ACCENT : 0xFF22222E;
@@ -121,7 +133,7 @@ public class AbdoMainMenu extends GuiScreen {
             int oy = (int) (height * (o[1] + 0.05F * (float) Math.cos(t * o[4] + i * 2)));
             for (int k = 0; k < 6; k++) {
                 int rad = (int) (o[2] * (1F - k * 0.15F));
-                Ui.circle(ox, oy, rad, 0x0E8B40F2);
+                Ui.circle(ox, oy, rad, 0x078B40F2);
             }
         }
     }
@@ -133,7 +145,7 @@ public class AbdoMainMenu extends GuiScreen {
             int x = (int) (starX[i] * width);
             int y = (int) (yy * height);
             float twinkle = 0.4F + 0.6F * Math.abs((float) Math.sin(t * 1.2F + starPhase[i]));
-            int a = (int) (twinkle * 140F);
+            int a = (int) (twinkle * 100F);
             Gui.drawRect(x, y, x + starSize[i], y + starSize[i], (a << 24) | 0xFFFFFF);
         }
     }
@@ -142,7 +154,7 @@ public class AbdoMainMenu extends GuiScreen {
     protected void mouseClicked(int mx, int my, int btn) throws IOException {
         if (btn != 0) return;
         for (int i = 0; i < LABELS.length; i++) {
-            if (!Ui.hit(mx, my, bx(), by(i), BW, BH)) continue;
+            if (!Ui.hit(mx, my, bx(i), by(i), bw(i), bh(i))) continue;
             switch (i) {
                 case 0: mc.displayGuiScreen(new GuiSelectWorld(this)); break;
                 case 1: mc.displayGuiScreen(new GuiMultiplayer(this)); break;

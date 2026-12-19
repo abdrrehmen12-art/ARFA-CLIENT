@@ -24,7 +24,13 @@ public class Emotes {
         PARTY("Groove", 0),
         WAVE("Wave", 100),
         SPIN("Spin", 0),
-        CHEER("Cheer", 0);
+        CHEER("Cheer", 0),
+        FLOSS("Floss", 0),
+        DAB("Dab", 0),
+        CLAP("Clap", 0),
+        FLIP("Flip", 0),
+        ROBOT("Robot", 0),
+        HEADBANG("Headbang", 0);
 
         public final String label;
         public final int duration; // ticks, 0 = until cancelled
@@ -107,6 +113,26 @@ public class Emotes {
                 GlStateManager.rotate(t * 25.0F, 0.0F, 1.0F, 0.0F);
                 GlStateManager.translate((float) -e.x, (float) -e.y, (float) -e.z);
                 break;
+            case FLOSS:
+                GlStateManager.translate(0.0F, Math.abs(MathHelperSin(t * 0.5F)) * 0.04F, 0.0F);
+                break;
+            case HEADBANG:
+                GlStateManager.translate(0.0F, Math.abs(MathHelperSin(t * 0.9F)) * 0.05F, 0.0F);
+                break;
+            case FLIP: {
+                float cycle = (t % 50.0F) / 50.0F;
+                float k = Math.min(cycle / 0.6F, 1.0F);
+                float lift = (float) Math.sin(k * Math.PI) * 1.1F;
+                float ang = k * 360.0F;
+                float yaw = 180.0F - (e.entityPlayer.prevRenderYawOffset
+                        + (e.entityPlayer.renderYawOffset - e.entityPlayer.prevRenderYawOffset) * e.partialRenderTick);
+                GlStateManager.translate((float) e.x, (float) e.y + lift + 0.9F, (float) e.z);
+                GlStateManager.rotate(yaw, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate(ang, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(-yaw, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translate((float) -e.x, (float) -e.y - 0.9F, (float) -e.z);
+                break;
+            }
             default:
                 break;
         }
@@ -163,6 +189,62 @@ public class Emotes {
                     m.bipedRightLeg.rotateAngleX = 0.2F;
                     m.bipedLeftLeg.rotateAngleX = -0.2F;
                 }
+                break;
+            case FLOSS: {
+                float f = (float) Math.sin(t * 0.5F);
+                m.bipedRightArm.rotateAngleX = 0.5F;
+                m.bipedLeftArm.rotateAngleX = 0.5F;
+                m.bipedRightArm.rotateAngleZ = f * 0.9F + 0.2F;
+                m.bipedLeftArm.rotateAngleZ = f * 0.9F - 0.2F;
+                m.bipedBody.rotateAngleY = f * 0.3F;
+                if (standing) {
+                    m.bipedRightLeg.rotateAngleZ = f * 0.2F;
+                    m.bipedLeftLeg.rotateAngleZ = f * 0.2F;
+                    m.bipedRightLeg.rotateAngleX = -f * 0.2F;
+                    m.bipedLeftLeg.rotateAngleX = f * 0.2F;
+                }
+                break;
+            }
+            case DAB:
+                m.bipedHead.rotateAngleX = 0.6F;
+                m.bipedHead.rotateAngleY = 0.5F;
+                m.bipedRightArm.rotateAngleX = -1.2F;
+                m.bipedRightArm.rotateAngleZ = -0.9F;
+                m.bipedLeftArm.rotateAngleX = -1.5F;
+                m.bipedLeftArm.rotateAngleY = -1.0F;
+                m.bipedLeftArm.rotateAngleZ = 0.2F;
+                break;
+            case CLAP: {
+                float cl = (float) Math.sin(t * 0.8F);
+                m.bipedRightArm.rotateAngleX = -1.3F;
+                m.bipedLeftArm.rotateAngleX = -1.3F;
+                m.bipedRightArm.rotateAngleY = -0.1F - cl * 0.5F;
+                m.bipedLeftArm.rotateAngleY = 0.1F + cl * 0.5F;
+                break;
+            }
+            case ROBOT: {
+                int step = ((int) (t / 12.0F)) % 4;
+                float[][] r = {{-1.57F, 0F}, {0F, 1.57F}, {-1.57F, 1.57F}, {0F, 0F}};
+                m.bipedRightArm.rotateAngleX = r[step][0];
+                m.bipedRightArm.rotateAngleZ = r[step][1];
+                m.bipedLeftArm.rotateAngleX = r[(step + 2) % 4][0];
+                m.bipedLeftArm.rotateAngleZ = -r[(step + 2) % 4][1];
+                m.bipedHead.rotateAngleY = (step % 2 == 0 ? 0.5F : -0.5F);
+                break;
+            }
+            case HEADBANG:
+                m.bipedHead.rotateAngleX = 0.5F * (float) Math.sin(t * 0.9F) + 0.3F;
+                m.bipedRightArm.rotateAngleX = -1.0F;
+                m.bipedRightArm.rotateAngleY = -0.4F;
+                m.bipedLeftArm.rotateAngleX = -1.2F;
+                m.bipedLeftArm.rotateAngleY = 0.6F;
+                m.bipedRightArm.rotateAngleZ = 0.2F + (float) Math.sin(t * 1.8F) * 0.2F;
+                break;
+            case FLIP:
+                m.bipedRightArm.rotateAngleX = -2.2F;
+                m.bipedLeftArm.rotateAngleX = -2.2F;
+                m.bipedRightLeg.rotateAngleX = -0.6F;
+                m.bipedLeftLeg.rotateAngleX = -0.6F;
                 break;
         }
     }
