@@ -9,6 +9,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.event.MouseEvent;
@@ -17,8 +24,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /** HUD elements: FPS, CPS, keystrokes, sprint status. Positions come from Settings. */
 public class Hud {
-    public static final int FPS = 0, CPS = 1, KEYS = 2, SPRINT = 3, COUNT = 4;
-    public static final String[] NAMES = {"FPS", "CPS", "Keystrokes", "Sprint"};
+    public static final int FPS = 0, CPS = 1, KEYS = 2, SPRINT = 3, COORDS = 4, PING = 5, ARMOR = 6, CLOCK = 7, POTIONS = 8, COUNT = 9;
+    public static final String[] NAMES = {"FPS", "CPS", "Keystrokes", "Sprint", "Coordinates", "Ping", "Armor", "Clock", "Potions"};
 
     private static final Deque<Long> leftClicks = new ArrayDeque<Long>();
     private static final Deque<Long> rightClicks = new ArrayDeque<Long>();
@@ -52,6 +59,11 @@ public class Hud {
             case FPS: return Settings.showFps;
             case CPS: return Settings.showCps;
             case KEYS: return Settings.keystrokes;
+            case COORDS: return Settings.showCoords;
+            case PING: return Settings.showPing;
+            case ARMOR: return Settings.armorHud;
+            case CLOCK: return Settings.showClock;
+            case POTIONS: return Settings.showPotions;
             default: return Settings.toggleSprint;
         }
     }
@@ -60,17 +72,36 @@ public class Hud {
         switch (id) {
             case FPS: return "FPS: " + Minecraft.getDebugFPS();
             case CPS: return "CPS: " + cps(leftClicks) + " | " + cps(rightClicks);
+            case COORDS: {
+                EntityPlayer p = Minecraft.getMinecraft().thePlayer;
+                if (p == null) return "XYZ: 0 0 0";
+                return "XYZ: " + (int) Math.floor(p.posX) + " " + (int) Math.floor(p.posY) + " "
+                        + (int) Math.floor(p.posZ) + "  " + p.getHorizontalFacing().getName().substring(0, 1).toUpperCase();
+            }
+            case CLOCK: return new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date());
+            case PING: {
+                Minecraft m = Minecraft.getMinecraft();
+                int ping = 0;
+                if (m.thePlayer != null && m.getNetHandler() != null) {
+                    NetworkPlayerInfo info = m.getNetHandler().getPlayerInfo(m.thePlayer.getUniqueID());
+                    if (info != null) ping = info.getResponseTime();
+                }
+                return ping > 0 ? "Ping: " + ping + " ms" : "Ping: --";
+            }
             default: return "[Sprinting (Toggled)]";
         }
     }
 
     /** Unscaled size of an element, used by the HUD editor for hit-testing. */
     public static int width(Minecraft mc, int id) {
+        if (id == ARMOR) return 20;
+        if (id == POTIONS) return 110;
         return id == KEYS ? 70 : mc.fontRendererObj.getStringWidth(text(id)) + 10;
     }
 
     public static int height(int id) {
-        return id == KEYS ? 88 : 13;
+        if (id == POTIONS) return Math.max(13, potionLines() * 11 + 4);
+        return id == KEYS ? 88 : (id == ARMOR ? 72 : 13);
     }
 
     /** Draw an element at its saved position and scale. */
@@ -87,11 +118,59 @@ public class Hud {
         FontRenderer fr = mc.fontRendererObj;
         if (id == KEYS) {
             drawKeystrokes(mc, fr);
+        } else if (id == ARMOR) {
+            drawArmor(mc, fr);
+        } else if (id == POTIONS) {
+            drawPotions(mc, fr);
         } else {
             String t = text(id);
             Ui.rrect(0, 0, fr.getStringWidth(t) + 10, 13, 4, 0x70000000);
             fr.drawString(t, 5, 3, 0xFFFFFF);
         }
+    }
+
+    private static int potionLines() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null) return 1;
+        int n = mc.thePlayer.getActivePotionEffects().size();
+        return n == 0 ? 1 : n;
+    }
+
+    private static void drawPotions(Minecraft mc, FontRenderer fr) {
+        if (mc.thePlayer == null) return;
+        java.util.Collection<PotionEffect> fx = mc.thePlayer.getActivePotionEffects();
+        int lines = fx.isEmpty() ? 1 : fx.size();
+        Ui.rrect(0, 0, 110, lines * 11 + 4, 4, 0x70000000);
+        if (fx.isEmpty()) {
+            fr.drawString("No effects", 5, 4, 0x9A9AAE);
+            return;
+        }
+        int row = 0;
+        for (PotionEffect pe : fx) {
+            Potion p = Potion.potionTypes[pe.getPotionID()];
+            if (p == null) continue;
+            String name = I18n.format(p.getName());
+            if (pe.getAmplifier() > 0) name += " " + (pe.getAmplifier() + 1);
+            String time = Potion.getDurationString(pe);
+            int col = p.isBadEffect() ? 0xFF8888 : 0xFFFFFF;
+            fr.drawString(fr.trimStringToWidth(name, 66), 5, 4 + row * 11, col);
+            fr.drawString(time, 105 - fr.getStringWidth(time), 4 + row * 11, 0xC9A6FF);
+            row++;
+        }
+    }
+
+    private static void drawArmor(Minecraft mc, FontRenderer fr) {
+        if (mc.thePlayer == null) return;
+        Ui.rrect(0, 0, 20, 72, 4, 0x70000000);
+        RenderHelper.enableGUIStandardItemLighting();
+        for (int i = 0; i < 4; i++) {
+            ItemStack st = mc.thePlayer.inventory.armorInventory[3 - i]; // helmet first
+            if (st == null) continue;
+            mc.getRenderItem().renderItemAndEffectIntoGUI(st, 2, 2 + i * 17);
+            mc.getRenderItem().renderItemOverlays(fr, st, 2, 2 + i * 17);
+        }
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.disableLighting();
     }
 
     private static void drawKeystrokes(Minecraft mc, FontRenderer fr) {

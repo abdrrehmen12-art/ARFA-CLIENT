@@ -26,6 +26,7 @@ public class FpsClientMod {
     public static KeyBinding keyToggleSprint;
     public static KeyBinding keyQuickEmote;
     public static KeyBinding keyFreeLook;
+    public static KeyBinding keyZoom;
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
@@ -39,6 +40,8 @@ public class FpsClientMod {
         keyToggleSprint = new KeyBinding("Toggle sprint", Keyboard.KEY_NONE, "ARFA Client");
         keyQuickEmote = new KeyBinding("Quick emote (first emote)", Keyboard.KEY_X, "ARFA Client");
         keyFreeLook = new KeyBinding("Free look (hold)", Keyboard.KEY_LMENU, "ARFA Client");
+        keyZoom = new KeyBinding("Zoom (hold)", Keyboard.KEY_C, "ARFA Client");
+        ClientRegistry.registerKeyBinding(keyZoom);
         ClientRegistry.registerKeyBinding(keyFreeLook);
         ClientRegistry.registerKeyBinding(keyQuickEmote);
         ClientRegistry.registerKeyBinding(keyToggleSprint);
@@ -47,6 +50,7 @@ public class FpsClientMod {
 
         MinecraftForge.EVENT_BUS.register(new Hud());
         MinecraftForge.EVENT_BUS.register(new Emotes());
+        MinecraftForge.EVENT_BUS.register(new Crosshair());
         MinecraftForge.EVENT_BUS.register(new Nametag());
         NoHurtCam noHurt = new NoHurtCam();
         MinecraftForge.EVENT_BUS.register(noHurt);
@@ -78,6 +82,7 @@ public class FpsClientMod {
         FreeLook.update(mc);
         ArfaNet.tick(mc);
         Capes.tick(mc);
+        Extras.tick(mc);
 
         if (keyToggleSprint.isPressed()) {
             Settings.toggleSprint = !Settings.toggleSprint;

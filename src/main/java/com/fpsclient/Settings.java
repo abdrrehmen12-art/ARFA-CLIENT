@@ -15,17 +15,25 @@ public class Settings {
     public static boolean cullEntities = true;
     public static boolean onlineLogos = true;
     public static boolean customCape = true;
+    public static boolean showCoords = true;
+    public static boolean showPing = false;
+    public static boolean armorHud = true;
+    public static boolean zoom = true;
+    public static boolean fullbright = false;
+    public static boolean showClock = true;
+    public static boolean showPotions = true;
+    public static boolean customCrosshair = true;
 
     /** Address of your ARFA presence server, e.g. "https://arfa.example.com". Empty = feature off. */
     public static final String DEFAULT_API = "";
     public static String apiUrl = DEFAULT_API;
 
     /** HUD element positions / scales, indexed by Hud.FPS, Hud.CPS, Hud.KEYS, Hud.SPRINT. */
-    public static final int[] DEF_X = {4, 4, 4, 4};
-    public static final int[] DEF_Y = {4, 20, 38, 130};
+    public static final int[] DEF_X = {4, 4, 4, 4, 60, 60, 80, 60, 4};
+    public static final int[] DEF_Y = {4, 20, 38, 130, 4, 20, 54, 36, 150};
     public static final int[] x = DEF_X.clone();
     public static final int[] y = DEF_Y.clone();
-    public static final float[] scale = {1F, 1F, 1F, 1F};
+    public static final float[] scale = {1F, 1F, 1F, 1F, 1F, 1F, 1F, 1F, 1F};
 
     private static Configuration cfg;
 
@@ -41,6 +49,14 @@ public class Settings {
         cullEntities = cfg.get("hud", "cullEntities", true).getBoolean();
         onlineLogos = cfg.get("hud", "onlineLogos", true).getBoolean();
         customCape = cfg.get("hud", "customCape", true).getBoolean();
+        showCoords = cfg.get("hud", "showCoords", true).getBoolean();
+        showPing = cfg.get("hud", "showPing", false).getBoolean();
+        armorHud = cfg.get("hud", "armorHud", true).getBoolean();
+        zoom = cfg.get("hud", "zoom", true).getBoolean();
+        fullbright = cfg.get("hud", "fullbright", false).getBoolean();
+        showClock = cfg.get("hud", "showClock", true).getBoolean();
+        showPotions = cfg.get("hud", "showPotions", true).getBoolean();
+        customCrosshair = cfg.get("hud", "customCrosshair", true).getBoolean();
         apiUrl = cfg.get("online", "apiUrl", DEFAULT_API).getString().trim();
         for (int i = 0; i < Hud.COUNT; i++) {
             x[i] = cfg.get("layout", "x" + i, DEF_X[i]).getInt();
@@ -62,6 +78,14 @@ public class Settings {
         cfg.get("hud", "cullEntities", true).set(cullEntities);
         cfg.get("hud", "onlineLogos", true).set(onlineLogos);
         cfg.get("hud", "customCape", true).set(customCape);
+        cfg.get("hud", "showCoords", true).set(showCoords);
+        cfg.get("hud", "showPing", false).set(showPing);
+        cfg.get("hud", "armorHud", true).set(armorHud);
+        cfg.get("hud", "zoom", true).set(zoom);
+        cfg.get("hud", "fullbright", false).set(fullbright);
+        cfg.get("hud", "showClock", true).set(showClock);
+        cfg.get("hud", "showPotions", true).set(showPotions);
+        cfg.get("hud", "customCrosshair", true).set(customCrosshair);
         for (int i = 0; i < Hud.COUNT; i++) {
             cfg.get("layout", "x" + i, DEF_X[i]).set(x[i]);
             cfg.get("layout", "y" + i, DEF_Y[i]).set(y[i]);
