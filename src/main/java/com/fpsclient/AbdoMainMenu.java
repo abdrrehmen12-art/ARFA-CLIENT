@@ -1,7 +1,6 @@
 package com.fpsclient;
 
 import java.io.IOException;
-import java.util.Random;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -11,159 +10,107 @@ import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiSelectWorld;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraftforge.fml.client.GuiModList;
 
-/** Animated title screen: drifting stars, glowing orbs, floating logo, sliding buttons. */
+/** Clean title screen: dark soft background, one centred panel with the logo ring and two buttons. */
 public class AbdoMainMenu extends GuiScreen {
-    private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Mods", "Quit Game"};
-    private static final int BW = 200, BH = 26, GAP = 6;
-    private static final int STARS = 45;
+    private static final int PW = 180, PH = 168;
+    private static final int BW = 128, BH = 17;
+    private static final String[] MAIN = {"SINGLEPLAYER", "MULTIPLAYER"};
 
     private final long opened = Minecraft.getSystemTime();
-    private final float[] hover = new float[LABELS.length];
+    private final float[] hover = new float[MAIN.length + 3];
 
-    private final float[] starX = new float[STARS];
-    private final float[] starY = new float[STARS];
-    private final float[] starSpeed = new float[STARS];
-    private final float[] starPhase = new float[STARS];
-    private final int[] starSize = new int[STARS];
-
-    public AbdoMainMenu() {
-        Random r = new Random(1337L);
-        for (int i = 0; i < STARS; i++) {
-            starX[i] = r.nextFloat();
-            starY[i] = r.nextFloat();
-            starSpeed[i] = 0.004F + r.nextFloat() * 0.012F;
-            starPhase[i] = r.nextFloat() * 6.28F;
-            starSize[i] = r.nextInt(4) == 0 ? 2 : 1;
-        }
-    }
-
-    private static final int SW = 64; // small button width (Options / Mods / Quit)
-
-    /** x of button i. 0,1 = full width; 2,3,4 = small row. */
-    private int bx(int i) {
-        if (i < 2) return width / 2 - BW / 2;
-        return width / 2 - (3 * SW + 2 * GAP) / 2 + (i - 2) * (SW + GAP);
-    }
-    private int bw(int i) { return i < 2 ? BW : SW; }
-    private int bh(int i) { return i < 2 ? 26 : 22; }
-    private int by(int i) {
-        int top = height / 2 - 2;
-        if (i < 2) return top + i * (26 + GAP);
-        return top + 2 * (26 + GAP) + 2;
-    }
+    private int px() { return width / 2 - PW / 2; }
+    private int py() { return height / 2 - PH / 2 - 4; }
+    private int bx() { return width / 2 - BW / 2; }
+    private int by(int i) { return py() + 104 + i * (BH + 7); }
+    // small icon buttons, top right
+    private int ix(int i) { return width - 8 - (3 - i) * 22; }
 
     private static float clamp01(float v) { return Math.max(0F, Math.min(1F, v)); }
-
-    private static float easeOut(float v) {
-        float t = 1F - clamp01(v);
-        return 1F - t * t * t;
-    }
 
     @Override
     public void drawScreen(int mx, int my, float pt) {
         float t = (Minecraft.getSystemTime() - opened) / 1000F;
         FontRenderer fr = fontRendererObj;
-        int cx = width / 2, cy = height / 2;
+        int cx = width / 2;
+        float in = clamp01(t / 0.6F);
 
-        drawGradientRect(0, 0, width, height, 0xFF0D0B18, 0xFF2B1552);
-        drawOrbs(t);
-        drawStars(t);
+        // background: deep dark gradient + a few huge, very soft glows
+        drawGradientRect(0, 0, width, height, 0xFF09090D, 0xFF14111A);
+        glow((int) (width * (0.25F + 0.04F * Math.sin(t * 0.3F))), (int) (height * 0.35F), 130, 0xFF8B40F2);
+        glow((int) (width * (0.78F + 0.04F * Math.cos(t * 0.25F))), (int) (height * 0.70F), 150, 0xFFE0662A);
+        glow(cx, (int) (height * 0.5F), 110, 0xFF3A2A70);
 
-        // logo: floats gently, soft glow pulses behind it
-        float intro = easeOut(t / 0.8F);
-        int bob = (int) Math.round(Math.sin(t * 1.6F) * 2.5F);
-        float pulse = 0.5F + 0.5F * (float) Math.sin(t * 1.3F);
-        int logoY = cy - 124 + bob - (int) ((1F - intro) * 16F);
-        for (int k = 0; k < 5; k++) {
-            int rad = 52 + k * 9;
-            Ui.circle(cx, logoY + 36, rad, Ui.alpha(0x238B40F2, intro * (0.3F + 0.3F * pulse) * (1F - k / 5F)));
-        }
-        Ui.logo(cx - 36, logoY, 72);
+        // top-left brand
+        Ui.logo(8, 7, 14);
+        fr.drawString("ARFA CLIENT", 26, 11, Ui.alpha(0xFFFFFFFF, in));
 
-        // title + subtitle fade in
-        String title = "A R F A   C L I E N T";
-        float ts = 1.8F;
-        int tAlpha = (int) (255 * easeOut((t - 0.15F) / 0.6F));
-        if (tAlpha > 4) {
-            GlStateManager.pushMatrix();
-            GlStateManager.translate(cx - fr.getStringWidth(title) * ts / 2F, cy - 54, 0F);
-            GlStateManager.scale(ts, ts, 1F);
-            fr.drawString(title, 0, 0, (tAlpha << 24) | 0xFFFFFF);
-            GlStateManager.popMatrix();
-            String sub = "2.0   -   MINECRAFT 1.8.9";
-            fr.drawString(sub, cx - fr.getStringWidth(sub) / 2, cy - 34 + 12, (tAlpha << 24) | Ui.MUTED);
+        // top-right icon buttons: options, mods, quit
+        String[] icons = {"=", "M", "X"};
+        for (int i = 0; i < 3; i++) {
+            boolean over = Ui.hit(mx, my, ix(i), 6, 18, 16);
+            hover[MAIN.length + i] += ((over ? 1F : 0F) - hover[MAIN.length + i]) * 0.3F;
+            box(ix(i), 6, 18, 16, hover[MAIN.length + i]);
+            fr.drawString(icons[i], ix(i) + (18 - fr.getStringWidth(icons[i])) / 2, 10, 0xFFFFFF);
         }
 
-        // buttons: staggered slide-up + fade, smooth hover
-        for (int i = 0; i < LABELS.length; i++) {
-            float appear = easeOut((t - 0.3F - i * 0.08F) / 0.45F);
-            if (appear <= 0.01F) continue;
+        // centre panel
+        int yoff = (int) ((1F - in) * 10F);
+        int x = px(), y = py() + yoff;
+        Ui.rrect(x - 1, y - 1, x + PW + 1, y + PH + 1, 11, Ui.alpha(0x22FFFFFF, in));
+        Ui.rrect(x, y, x + PW, y + PH, 10, Ui.alpha(0xEE101016, in));
 
-            boolean over = Ui.hit(mx, my, bx(i), by(i), bw(i), bh(i));
-            hover[i] += ((over ? 1F : 0F) - hover[i]) * 0.25F;
-            float h = hover[i];
+        // logo ring
+        int ly = y + 50;
+        Ui.circle(cx, ly, 36, Ui.alpha(0xFFB04DFF, in));
+        Ui.circle(cx, ly, 34, Ui.alpha(0xFF101016, in));
+        // little gap in the ring that slowly turns
+        double a = t * 1.2;
+        int gx = cx + (int) (Math.cos(a) * 35), gy = ly + (int) (Math.sin(a) * 35);
+        Ui.circle(gx, gy, 5, Ui.alpha(0xFF101016, in));
+        Ui.logo(cx - 22, ly - 22, 44);
 
-            int grow = (int) (h * 3F);
-            int x = bx(i) - grow, w = bw(i) + grow * 2, BH = bh(i);
-            int y = by(i) + (int) ((1F - appear) * 14F);
-
-            int base = i == 0 ? Ui.ACCENT : 0xFF22222E;
-            int hot = i == 0 ? Ui.ACCENT_HOVER : Ui.ACCENT;
-            Ui.rrect(x, y, x + w, y + BH, 5, Ui.alpha(Ui.lerp(base, hot, h), appear));
-
-            int textCol = Ui.alpha(0xFFFFFFFF, appear);
-            if ((textCol >>> 24) > 4) {
-                fr.drawString(LABELS[i], x + (w - fr.getStringWidth(LABELS[i])) / 2, y + (BH - 8) / 2, textCol);
-            }
+        // buttons
+        for (int i = 0; i < MAIN.length; i++) {
+            boolean over = Ui.hit(mx, my, bx(), by(i) + yoff, BW, BH);
+            hover[i] += ((over ? 1F : 0F) - hover[i]) * 0.3F;
+            box(bx(), by(i) + yoff, BW, BH, hover[i]);
+            fr.drawString(MAIN[i], cx - fr.getStringWidth(MAIN[i]) / 2, by(i) + yoff + (BH - 8) / 2, 0xFFFFFF);
         }
 
-        fr.drawString("ARFA Client 2.0", 6, height - 12, Ui.MUTED);
+        fr.drawString("ARFA CLIENT 1.8.9 (v2.0)", 6, height - 12, 0x77FFFFFF);
+        String c = "Copyright Mojang AB. Do not distribute!";
+        fr.drawString(c, width - 6 - fr.getStringWidth(c), height - 12, 0x77FFFFFF);
     }
 
-    private void drawOrbs(float t) {
-        float[][] orbs = {
-                {0.25F, 0.30F, 150F, 0.35F, 0.4F},
-                {0.78F, 0.65F, 190F, 0.28F, 0.3F},
-                {0.55F, 0.15F, 110F, 0.5F, 0.5F}};
-        for (int i = 0; i < orbs.length; i++) {
-            float[] o = orbs[i];
-            int ox = (int) (width * (o[0] + 0.06F * (float) Math.sin(t * o[3] + i)));
-            int oy = (int) (height * (o[1] + 0.05F * (float) Math.cos(t * o[4] + i * 2)));
-            for (int k = 0; k < 6; k++) {
-                int rad = (int) (o[2] * (1F - k * 0.15F));
-                Ui.circle(ox, oy, rad, 0x078B40F2);
-            }
-        }
+    /** Outlined dark button; the outline turns bright on hover. */
+    private static void box(int x, int y, int w, int h, float hv) {
+        int edge = Ui.lerp(0xFF3A3A48, 0xFFFFFFFF, hv);
+        int fill = Ui.lerp(0xFF171720, 0xFF262633, hv);
+        Ui.rrect(x, y, x + w, y + h, 3, edge);
+        Ui.rrect(x + 1, y + 1, x + w - 1, y + h - 1, 3, fill);
     }
 
-    private void drawStars(float t) {
-        for (int i = 0; i < STARS; i++) {
-            float yy = (starY[i] - t * starSpeed[i]) % 1F;
-            if (yy < 0F) yy += 1F;
-            int x = (int) (starX[i] * width);
-            int y = (int) (yy * height);
-            float twinkle = 0.4F + 0.6F * Math.abs((float) Math.sin(t * 1.2F + starPhase[i]));
-            int a = (int) (twinkle * 100F);
-            Gui.drawRect(x, y, x + starSize[i], y + starSize[i], (a << 24) | 0xFFFFFF);
+    private static void glow(int cx, int cy, int r, int rgb) {
+        for (int k = 0; k < 9; k++) {
+            Ui.circle(cx, cy, (int) (r * (1F - k * 0.1F)), (0x07 << 24) | (rgb & 0xFFFFFF));
         }
     }
 
     @Override
     protected void mouseClicked(int mx, int my, int btn) throws IOException {
         if (btn != 0) return;
-        for (int i = 0; i < LABELS.length; i++) {
-            if (!Ui.hit(mx, my, bx(i), by(i), bw(i), bh(i))) continue;
-            switch (i) {
-                case 0: mc.displayGuiScreen(new GuiSelectWorld(this)); break;
-                case 1: mc.displayGuiScreen(new GuiMultiplayer(this)); break;
-                case 2: mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); break;
-                case 3: mc.displayGuiScreen(new GuiModList(this)); break;
-                default: mc.shutdown(); break;
+        int yoff = 0;
+        for (int i = 0; i < MAIN.length; i++) {
+            if (Ui.hit(mx, my, bx(), by(i) + yoff, BW, BH)) {
+                mc.displayGuiScreen(i == 0 ? new GuiSelectWorld(this) : new GuiMultiplayer(this));
+                return;
             }
-            return;
         }
+        if (Ui.hit(mx, my, ix(0), 6, 18, 16)) mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings));
+        else if (Ui.hit(mx, my, ix(1), 6, 18, 16)) mc.displayGuiScreen(new SettingsGui());
+        else if (Ui.hit(mx, my, ix(2), 6, 18, 16)) mc.shutdown();
     }
 
     @Override

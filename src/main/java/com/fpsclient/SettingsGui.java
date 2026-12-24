@@ -2,49 +2,48 @@ package com.fpsclient;
 
 import java.io.IOException;
 
+import org.lwjgl.input.Mouse;
+
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 
-/** ARFA Client menu: tabs (HUD, Gameplay, Cosmetics, Performance) with a card per mod. */
+/** ARFA mod menu: slim sidebar, search box, and a scrollable grid of outlined mod cards. */
 public class SettingsGui extends GuiScreen {
-    private static final int PW = 400, PH = 240;
-    private static final int GAP = 6;
+    private static final int COLS = 3, CH = 26, GAP = 8, SIDE = 24;
 
-    private static final String[] TABS = {"HUD", "Info", "Gameplay", "Cosmetics", "Performance"};
-
-    // card ids: 0-9 toggles, 100+ are actions
+    // toggle ids 0-17, actions 100+
     private static final int A_HUD = 100, A_EMOTES = 101, A_BOOST = 102;
 
     private static final String[] NAMES = {
-            "FPS counter", "CPS counter", "Keystrokes", "Toggle sprint", "1.7 animations",
-            "No hurt cam", "Own nametag", "ARFA logos", "ARFA cape", "Hide far entities",
-            "Coordinates", "Ping", "Armor status", "Zoom (hold C)", "Fullbright",
-            "Clock", "Potion effects", "Custom crosshair"};
-    private static final String[] DESCS = {
-            "Frames per second", "Clicks per second", "WASD and mouse keys", "Always sprint",
-            "Block-hit swing", "No damage shake", "Name over your head", "See other ARFA users",
-            "Your custom cape", "Skip distant mobs",
-            "XYZ and direction", "Server latency", "Armor on screen", "Look closer", "Max brightness",
-            "Time of day", "Active effects", "ARFA crosshair"};
+            "FPS", "CPS", "Keystrokes", "Toggle Sprint", "1.7 Animations", "No Hurt Cam",
+            "Own Nametag", "ARFA Logos", "ARFA Cape", "Hide Far Entities", "Coordinates", "Ping Display",
+            "Armor HUD", "Zoom (hold C)", "Fullbright", "Clock", "Potion Effects", "Crosshair"};
+    private static final String[] TAGS = {
+            "FPS", "CPS", "KEY", "SPR", "1.7", "HIT", "TAG", "LOG", "CAP", "CUL",
+            "XYZ", "PNG", "ARM", "ZM", "BRT", "CLK", "POT", "XH"};
 
-    /** Cards per tab (ids). */
-    private static final int[][] TAB_CARDS = {
-            {0, 1, 2, A_HUD},
-            {10, 11, 12, 15, 16},
-            {3, 4, 5, 13, 17},
-            {6, 7, 8, A_EMOTES},
-            {9, 14, A_BOOST}};
+    /** Card order on screen. */
+    private static final int[] ORDER = {
+            0, 1, 2, 10, 11, 12, 15, 16, 17, 3, 4, 5, 13, 14, 6, 7, 8, 9, A_HUD, A_EMOTES, A_BOOST};
 
-    private static int lastTab = 0;
-    private int px, py;
+    private int px, py, pw, ph;
+    private float scroll = 0F;
     private boolean boosted = false;
-    private final float[] tabHover = new float[5];
+    private String search = "";
+    private boolean searchFocus = false;
+
+    // touch / mouse drag scrolling
+    private int pressX, pressY;
+    private float scrollAtPress;
+    private boolean pressing = false, dragged = false;
 
     @Override
     public void initGui() {
-        px = (width - PW) / 2;
-        py = Math.max(4, (height - PH) / 2);
+        pw = Math.min(width - 16, 440);
+        ph = Math.min(height - 12, 236);
+        px = (width - pw) / 2;
+        py = (height - ph) / 2;
     }
 
     // ---- state ----
@@ -60,6 +59,7 @@ public class SettingsGui extends GuiScreen {
             case 6: return Settings.ownNametag;
             case 7: return Settings.onlineLogos;
             case 8: return Settings.customCape;
+            case 9: return Settings.cullEntities;
             case 10: return Settings.showCoords;
             case 11: return Settings.showPing;
             case 12: return Settings.armorHud;
@@ -67,8 +67,7 @@ public class SettingsGui extends GuiScreen {
             case 14: return Settings.fullbright;
             case 15: return Settings.showClock;
             case 16: return Settings.showPotions;
-            case 17: return Settings.customCrosshair;
-            default: return Settings.cullEntities;
+            default: return Settings.customCrosshair;
         }
     }
 
@@ -83,6 +82,7 @@ public class SettingsGui extends GuiScreen {
             case 6: Settings.ownNametag = !Settings.ownNametag; break;
             case 7: Settings.onlineLogos = !Settings.onlineLogos; break;
             case 8: Settings.customCape = !Settings.customCape; break;
+            case 9: Settings.cullEntities = !Settings.cullEntities; break;
             case 10: Settings.showCoords = !Settings.showCoords; break;
             case 11: Settings.showPing = !Settings.showPing; break;
             case 12: Settings.armorHud = !Settings.armorHud; break;
@@ -90,38 +90,52 @@ public class SettingsGui extends GuiScreen {
             case 14: Settings.fullbright = !Settings.fullbright; break;
             case 15: Settings.showClock = !Settings.showClock; break;
             case 16: Settings.showPotions = !Settings.showPotions; break;
-            case 17: Settings.customCrosshair = !Settings.customCrosshair; break;
-            default: Settings.cullEntities = !Settings.cullEntities; break;
+            default: Settings.customCrosshair = !Settings.customCrosshair; break;
         }
         Settings.save();
     }
-
-    // ---- layout ----
-
-    private static final int SIDE = 96;           // sidebar width
-    private static final int CW2 = 134, CH2 = 48;  // card size
-
-    private int tabY(int i) { return py + 58 + i * 24; }
-    private int cardX(int slot) { return px + SIDE + 14 + (slot % 2) * (CW2 + GAP); }
-    private int cardY(int slot) { return py + 58 + (slot / 2) * (CH2 + GAP); }
 
     private String name(int id) {
         switch (id) {
             case A_HUD: return "Edit HUD";
             case A_EMOTES: return "Emotes";
-            case A_BOOST: return boosted ? "FPS boost applied" : "Apply FPS boost";
+            case A_BOOST: return boosted ? "FPS Boost: done" : "FPS Boost";
             default: return NAMES[id];
         }
     }
 
-    private String desc(int id) {
+    private String tag(int id) {
         switch (id) {
-            case A_HUD: return "Move and resize";
-            case A_EMOTES: return "Pick an emote";
-            case A_BOOST: return "Best video settings";
-            default: return DESCS[id];
+            case A_HUD: return "HUD";
+            case A_EMOTES: return "EMO";
+            case A_BOOST: return "MAX";
+            default: return TAGS[id];
         }
     }
+
+    // ---- layout ----
+
+    private int[] visible() {
+        int n = 0;
+        int[] out = new int[ORDER.length];
+        String q = search.toLowerCase();
+        for (int id : ORDER) {
+            if (q.isEmpty() || name(id).toLowerCase().contains(q)) out[n++] = id;
+        }
+        int[] r = new int[n];
+        System.arraycopy(out, 0, r, 0, n);
+        return r;
+    }
+
+    private int gridX() { return px + SIDE + 16; }
+    private int gridY() { return py + 34; }
+    private int gridW() { return pw - SIDE - 16 - 12; }
+    private int gridH() { return ph - 34 - 8; }
+    private int cardW() { return (gridW() - (COLS - 1) * GAP) / COLS; }
+    private int cardX(int slot) { return gridX() + (slot % COLS) * (cardW() + GAP); }
+    private int cardY(int slot) { return gridY() + (slot / COLS) * (CH + GAP) - (int) scroll; }
+    private int contentH(int n) { return ((n + COLS - 1) / COLS) * (CH + GAP); }
+    private float maxScroll(int n) { return Math.max(0F, contentH(n) - gridH()); }
 
     // ---- drawing ----
 
@@ -130,68 +144,152 @@ public class SettingsGui extends GuiScreen {
         drawDefaultBackground();
         FontRenderer fr = fontRendererObj;
 
-        Ui.rrect(px - 1, py - 1, px + PW + 1, py + PH + 1, 9, 0x33FFFFFF);
-        Ui.rrect(px, py, px + PW, py + PH, 8, Ui.BG);
-        Ui.header(fr, px, py, PW, "MODS");
-
-        // sidebar
-        Gui.drawRect(px + SIDE + 4, py + 54, px + SIDE + 5, py + PH - 24, 0x18FFFFFF);
-        for (int i = 0; i < TABS.length; i++) {
-            boolean on = i == lastTab;
-            boolean hover = Ui.hit(mx, my, px + 10, tabY(i), SIDE - 8, 20);
-            tabHover[i] += ((hover || on ? 1F : 0F) - tabHover[i]) * 0.3F;
-            int col = Ui.lerp(0x00000000, on ? Ui.ACCENT : 0xFF2A2A3A, tabHover[i]);
-            if (tabHover[i] > 0.02F) Ui.rrect(px + 10, tabY(i), px + SIDE - 2, tabY(i) + 20, 5, Ui.alpha(col, tabHover[i]));
-            fr.drawString(TABS[i], px + 20, tabY(i) + 6, on ? 0xFFFFFF : 0xB8B8C8);
+        // panel + slim sidebar
+        Ui.rrect(px - 1, py - 1, px + pw + 1, py + ph + 1, 9, 0x33FFFFFF);
+        Ui.rrect(px, py, px + pw, py + ph, 8, 0xF0121218);
+        Ui.rrect(px + 5, py + 5, px + 5 + SIDE - 4, py + ph - 5, 6, 0xFF1A1A23);
+        String[] side = {"X", "H", "E", "B"};
+        for (int i = 0; i < side.length; i++) {
+            int sy = sideY(i);
+            boolean over = Ui.hit(mx, my, px + 7, sy, SIDE - 8, 16);
+            if (over) Ui.rrect(px + 7, sy, px + 7 + SIDE - 8, sy + 16, 4, 0xFF2C2C3A);
+            fr.drawString(side[i], px + 7 + (SIDE - 8 - fr.getStringWidth(side[i])) / 2, sy + 4, over ? 0xFFFFFF : 0x9A9AAE);
         }
 
-        // cards
-        int[] cards = TAB_CARDS[lastTab];
-        for (int s = 0; s < cards.length; s++) {
-            int id = cards[s], x = cardX(s), y = cardY(s);
-            boolean hover = Ui.hit(mx, my, x, y, CW2, CH2);
-            boolean action = id >= 100;
-            boolean on = !action && get(id);
+        // title + search
+        Ui.logo(px + SIDE + 14, py + 8, 16);
+        fr.drawString("ARFA MODS", px + SIDE + 34, py + 12, 0xFFFFFF);
+        int sw = 108, sx = px + pw - 12 - sw, sy = py + 9;
+        Ui.rrect(sx, sy, sx + sw, sy + 15, 3, searchFocus ? 0xFFB04DFF : 0xFF2A2A36);
+        Ui.rrect(sx + 1, sy + 1, sx + sw - 1, sy + 14, 3, 0xFF171720);
+        String shown = search.isEmpty() && !searchFocus ? "Search..." : search + (searchFocus && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : "");
+        fr.drawString(fr.trimStringToWidth(shown, sw - 10), sx + 5, sy + 4, search.isEmpty() ? 0x7A7A8A : 0xFFFFFF);
 
-            Ui.rrect(x, y, x + CW2, y + CH2, 6, hover ? Ui.PANEL2_HOVER : Ui.PANEL2);
-            if (on) Ui.rrect(x, y + 10, x + 2, y + CH2 - 10, 1, Ui.ACCENT);
-
-            fr.drawString(fr.trimStringToWidth(name(id), CW2 - 16), x + 10, y + 9, 0xFFFFFF);
-            fr.drawString(fr.trimStringToWidth(desc(id), CW2 - 16), x + 10, y + 21, Ui.MUTED);
-
-            if (action) {
-                String go = id == A_BOOST && boosted ? "Done" : "Open";
-                fr.drawString(go + " >", x + CW2 - 10 - fr.getStringWidth(go + " >"), y + CH2 - 13, 0xC9A6FF);
-            } else {
-                Ui.toggle(x + CW2 - 10 - 26, y + CH2 - 19, on);
-            }
+        // grid (clipped by drawing, so cards outside are skipped / cut)
+        int[] vis = visible();
+        scroll = Math.max(0F, Math.min(scroll, maxScroll(vis.length)));
+        int top = gridY(), bottom = gridY() + gridH();
+        for (int s = 0; s < vis.length; s++) {
+            int x = cardX(s), y = cardY(s);
+            if (y + CH < top || y > bottom) continue;
+            if (y < top || y + CH > bottom) continue; // partially hidden cards are not drawn
+            card(fr, vis[s], x, y, Ui.hit(mx, my, x, y, cardW(), CH) && my >= top && my < bottom);
         }
+        if (vis.length == 0) fr.drawString("No mods found", gridX() + 4, gridY() + 6, 0x7A7A8A);
 
-        // footer
-        Gui.drawRect(px + 12, py + PH - 22, px + PW - 12, py + PH - 21, 0x18FFFFFF);
-        fr.drawString("B emotes  X emote  C zoom  Alt free look", px + 12, py + PH - 14, Ui.MUTED);
-        String v = "v2.0";
-        fr.drawString(v, px + PW - 12 - fr.getStringWidth(v), py + PH - 14, Ui.MUTED);
+        // scrollbar
+        if (maxScroll(vis.length) > 0) {
+            int trackX = px + pw - 8;
+            Gui.drawRect(trackX, top, trackX + 2, bottom, 0x22FFFFFF);
+            float frac = gridH() / (float) contentH(vis.length);
+            int th = Math.max(16, (int) (gridH() * frac));
+            int ty = top + (int) ((gridH() - th) * (scroll / maxScroll(vis.length)));
+            Gui.drawRect(trackX, ty, trackX + 2, ty + th, 0x88FFFFFF);
+        }
     }
 
-    // ---- input ----
+    private int sideY(int i) { return py + 10 + i * 20; }
+
+    private void card(FontRenderer fr, int id, int x, int y, boolean hover) {
+        boolean action = id >= 100;
+        boolean on = action || get(id);
+        int w = cardW();
+        int edge = on ? (hover ? 0xFFFFFFFF : 0xFFE8E8F0) : (hover ? 0xFF8A8A9A : 0xFF3A3A48);
+        int fill = hover ? 0xFF222230 : 0xFF1A1A24;
+        Ui.rrect(x, y, x + w, y + CH, 5, edge);
+        Ui.rrect(x + 1, y + 1, x + w - 1, y + CH - 1, 5, fill);
+
+        int tagCol = on ? 0xFFC9A6FF : 0xFF6A6A7A;
+        String tg = tag(id);
+        fr.drawString(tg, x + 5 + (26 - fr.getStringWidth(tg)) / 2, y + (CH - 8) / 2, tagCol);
+        Gui.drawRect(x + 33, y + 5, x + 34, y + CH - 5, 0x44FFFFFF);
+        fr.drawString(fr.trimStringToWidth(name(id), w - 46), x + 40, y + (CH - 8) / 2, on ? 0xFFFFFF : 0x8A8A9A);
+        // status dot
+        if (!action) Ui.circle(x + w - 8, y + CH / 2, 2, on ? 0xFFB04DFF : 0xFF3A3A48);
+    }
+
+    // ---- input (press/drag/release so it also works with touch scrolling) ----
 
     @Override
     protected void mouseClicked(int mx, int my, int btn) throws IOException {
         if (btn != 0) return;
-        for (int i = 0; i < TABS.length; i++) {
-            if (Ui.hit(mx, my, px + 10, tabY(i), SIDE - 8, 20)) { lastTab = i; return; }
+        pressing = true;
+        dragged = false;
+        pressX = mx;
+        pressY = my;
+        scrollAtPress = scroll;
+    }
+
+    @Override
+    protected void mouseClickMove(int mx, int my, int btn, long t) {
+        if (!pressing) return;
+        if (Math.abs(my - pressY) > 3) dragged = true;
+        if (dragged) scroll = scrollAtPress + (pressY - my);
+    }
+
+    @Override
+    protected void mouseReleased(int mx, int my, int state) {
+        if (state != 0 || !pressing) return;
+        pressing = false;
+        if (dragged) return;
+        click(mx, my);
+    }
+
+    private void click(int mx, int my) {
+        FontRenderer fr = fontRendererObj;
+        // search box
+        int sw = 108, sx = px + pw - 12 - sw, sy = py + 9;
+        searchFocus = Ui.hit(mx, my, sx, sy, sw, 15);
+        if (searchFocus) return;
+
+        // sidebar
+        for (int i = 0; i < 4; i++) {
+            if (!Ui.hit(mx, my, px + 7, sideY(i), SIDE - 8, 16)) continue;
+            if (i == 0) mc.displayGuiScreen(null);
+            else if (i == 1) { scroll = 0F; search = ""; }
+            else if (i == 2) mc.displayGuiScreen(new HudEditorGui());
+            else mc.displayGuiScreen(new EmoteGui());
+            return;
         }
-        int[] cards = TAB_CARDS[lastTab];
-        for (int s = 0; s < cards.length; s++) {
-            if (!Ui.hit(mx, my, cardX(s), cardY(s), CW2, CH2)) continue;
-            int id = cards[s];
+
+        // cards
+        int[] vis = visible();
+        int top = gridY(), bottom = gridY() + gridH();
+        for (int s = 0; s < vis.length; s++) {
+            int x = cardX(s), y = cardY(s);
+            if (y < top || y + CH > bottom) continue;
+            if (!Ui.hit(mx, my, x, y, cardW(), CH)) continue;
+            int id = vis[s];
             if (id == A_HUD) mc.displayGuiScreen(new HudEditorGui());
             else if (id == A_EMOTES) mc.displayGuiScreen(new EmoteGui());
             else if (id == A_BOOST) { BoostTweaks.apply(); boosted = true; }
             else flip(id);
             return;
         }
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) scroll -= Integer.signum(wheel) * 24;
+    }
+
+    @Override
+    protected void keyTyped(char c, int key) throws IOException {
+        if (searchFocus) {
+            if (key == 14) { // backspace
+                if (!search.isEmpty()) search = search.substring(0, search.length() - 1);
+                return;
+            }
+            if (key == 28) { searchFocus = false; return; } // enter
+            if (key != 1 && c >= 32 && c != 127 && search.length() < 20) {
+                search += c;
+                scroll = 0F;
+                return;
+            }
+        }
+        super.keyTyped(c, key);
     }
 
     @Override

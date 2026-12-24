@@ -51,6 +51,7 @@ public class FpsClientMod {
         MinecraftForge.EVENT_BUS.register(new Hud());
         MinecraftForge.EVENT_BUS.register(new Emotes());
         MinecraftForge.EVENT_BUS.register(new Crosshair());
+        MinecraftForge.EVENT_BUS.register(new FlatSkin());
         MinecraftForge.EVENT_BUS.register(new Nametag());
         NoHurtCam noHurt = new NoHurtCam();
         MinecraftForge.EVENT_BUS.register(noHurt);
