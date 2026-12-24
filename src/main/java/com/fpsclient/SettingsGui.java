@@ -8,33 +8,38 @@ import net.minecraft.client.gui.GuiScreen;
 
 /** ARFA Client menu: tabs (HUD, Gameplay, Cosmetics, Performance) with a card per mod. */
 public class SettingsGui extends GuiScreen {
-    private static final int PW = 400, PH = 226;
+    private static final int PW = 400, PH = 240;
     private static final int GAP = 6;
 
-    private static final String[] TABS = {"HUD", "Gameplay", "Cosmetics", "Performance"};
+    private static final String[] TABS = {"HUD", "Info", "Gameplay", "Cosmetics", "Performance"};
 
     // card ids: 0-9 toggles, 100+ are actions
     private static final int A_HUD = 100, A_EMOTES = 101, A_BOOST = 102;
 
     private static final String[] NAMES = {
             "FPS counter", "CPS counter", "Keystrokes", "Toggle sprint", "1.7 animations",
-            "No hurt cam", "Own nametag", "ARFA logos", "ARFA cape", "Hide far entities"};
+            "No hurt cam", "Own nametag", "ARFA logos", "ARFA cape", "Hide far entities",
+            "Coordinates", "Ping", "Armor status", "Zoom (hold C)", "Fullbright",
+            "Clock", "Potion effects", "Custom crosshair"};
     private static final String[] DESCS = {
             "Frames per second", "Clicks per second", "WASD and mouse keys", "Always sprint",
             "Block-hit swing", "No damage shake", "Name over your head", "See other ARFA users",
-            "Your custom cape", "Skip distant mobs"};
+            "Your custom cape", "Skip distant mobs",
+            "XYZ and direction", "Server latency", "Armor on screen", "Look closer", "Max brightness",
+            "Time of day", "Active effects", "ARFA crosshair"};
 
     /** Cards per tab (ids). */
     private static final int[][] TAB_CARDS = {
             {0, 1, 2, A_HUD},
-            {3, 4, 5},
+            {10, 11, 12, 15, 16},
+            {3, 4, 5, 13, 17},
             {6, 7, 8, A_EMOTES},
-            {9, A_BOOST}};
+            {9, 14, A_BOOST}};
 
     private static int lastTab = 0;
     private int px, py;
     private boolean boosted = false;
-    private final float[] tabHover = new float[4];
+    private final float[] tabHover = new float[5];
 
     @Override
     public void initGui() {
@@ -55,6 +60,14 @@ public class SettingsGui extends GuiScreen {
             case 6: return Settings.ownNametag;
             case 7: return Settings.onlineLogos;
             case 8: return Settings.customCape;
+            case 10: return Settings.showCoords;
+            case 11: return Settings.showPing;
+            case 12: return Settings.armorHud;
+            case 13: return Settings.zoom;
+            case 14: return Settings.fullbright;
+            case 15: return Settings.showClock;
+            case 16: return Settings.showPotions;
+            case 17: return Settings.customCrosshair;
             default: return Settings.cullEntities;
         }
     }
@@ -70,6 +83,14 @@ public class SettingsGui extends GuiScreen {
             case 6: Settings.ownNametag = !Settings.ownNametag; break;
             case 7: Settings.onlineLogos = !Settings.onlineLogos; break;
             case 8: Settings.customCape = !Settings.customCape; break;
+            case 10: Settings.showCoords = !Settings.showCoords; break;
+            case 11: Settings.showPing = !Settings.showPing; break;
+            case 12: Settings.armorHud = !Settings.armorHud; break;
+            case 13: Settings.zoom = !Settings.zoom; break;
+            case 14: Settings.fullbright = !Settings.fullbright; break;
+            case 15: Settings.showClock = !Settings.showClock; break;
+            case 16: Settings.showPotions = !Settings.showPotions; break;
+            case 17: Settings.customCrosshair = !Settings.customCrosshair; break;
             default: Settings.cullEntities = !Settings.cullEntities; break;
         }
         Settings.save();
@@ -148,7 +169,7 @@ public class SettingsGui extends GuiScreen {
 
         // footer
         Gui.drawRect(px + 12, py + PH - 22, px + PW - 12, py + PH - 21, 0x18FFFFFF);
-        fr.drawString("B emotes   X quick emote   Alt free look", px + 12, py + PH - 14, Ui.MUTED);
+        fr.drawString("B emotes  X emote  C zoom  Alt free look", px + 12, py + PH - 14, Ui.MUTED);
         String v = "v2.0";
         fr.drawString(v, px + PW - 12 - fr.getStringWidth(v), py + PH - 14, Ui.MUTED);
     }
