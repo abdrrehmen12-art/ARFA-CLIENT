@@ -23,8 +23,8 @@ public class FlatSkin {
     private GuiScreen forGui;
 
     private static boolean skip(GuiScreen g) {
-        return g == null || g instanceof AbdoMainMenu || g instanceof AbdoPauseMenu || g instanceof SettingsGui
-                || g instanceof HudEditorGui || g instanceof EmoteGui || g instanceof GuiContainer
+        return g == null || g instanceof ArfaScreen
+                || g instanceof HudEditorGui || g instanceof GuiContainer
                 || g instanceof GuiChat;
     }
 
@@ -39,9 +39,7 @@ public class FlatSkin {
     public void onBackground(GuiScreenEvent.BackgroundDrawnEvent e) {
         Minecraft mc = Minecraft.getMinecraft();
         if (skip(e.gui) || mc.theWorld != null) return;
-        // only on the dirt background (no world loaded): paint over it with the ARFA dark gradient
-        Gui.drawRect(0, 0, e.gui.width, e.gui.height / 2, 0xFF0A0A0F);
-        Gui.drawRect(0, e.gui.height / 2, e.gui.width, e.gui.height, 0xFF12101A);
+        Gfx.wallpaper(e.gui.width, e.gui.height, (Minecraft.getSystemTime() % 600000L) / 1000F);
     }
 
     @SubscribeEvent
