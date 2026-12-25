@@ -6,14 +6,14 @@ import net.minecraft.client.gui.GuiSelectWorld;
 
 /** Title screen: blurred wallpaper, one small centred panel with the logo ring and two buttons. */
 public class AbdoMainMenu extends ArfaScreen {
-    private static final int PW = 128, PH = 150, BW = 98, BH = 15;
+    private static final int PW = 100, PH = 112, BW = 76, BH = 13;
     private static final String[] MAIN = {"SINGLEPLAYER", "MULTIPLAYER"};
     private final float[] hover = new float[5];
 
     private int px() { return vw / 2 - PW / 2; }
     private int py() { return VH / 2 - PH / 2 - 4; }
     private int bx() { return vw / 2 - BW / 2; }
-    private int by(int i) { return py() + 98 + i * (BH + 7); }
+    private int by(int i) { return py() + 74 + i * (BH + 5); }
     private int ix(int i) { return vw - 8 - (3 - i) * 21; }
 
     @Override
@@ -23,8 +23,8 @@ public class AbdoMainMenu extends ArfaScreen {
         int cx = vw / 2;
 
         // brand, top left
-        Ui.logo(8, 7, 14);
-        Gfx.text("ARFA CLIENT", 27, 14, 9F, 0xFFFFFFFF);
+        Ui.logo(7, 6, 12);
+        Gfx.text("ARFA CLIENT", 24, 13, 8F, 0xFFFFFFFF);
 
         // small icon buttons, top right: options, mods, quit
         int[] icon = {23, 20, 22};
@@ -38,25 +38,25 @@ public class AbdoMainMenu extends ArfaScreen {
         // panel
         int yoff = (int) ((1F - in) * 8F);
         int x = px(), y = py() + yoff;
-        Ui.rrect(x, y, x + PW, y + PH, 10, Ui.alpha(0xC0101016, in));
+        Ui.rrect(x, y, x + PW, y + PH, 8, Ui.alpha(0xC0101016, in));
 
         // logo ring
-        int ly = y + 46;
-        Ui.circle(cx, ly, 31, Ui.alpha(0xFFB04DFF, in));
-        Ui.circle(cx, ly, 29, Ui.alpha(0xFF101016, in));
+        int ly = y + 36;
+        Ui.circle(cx, ly, 24, Ui.alpha(0xFFB04DFF, in));
+        Ui.circle(cx, ly, 22, Ui.alpha(0xFF101016, in));
         double a = t * 1.1;
-        Ui.circle(cx + (int) (Math.cos(a) * 30), ly + (int) (Math.sin(a) * 30), 5, Ui.alpha(0xFF101016, in));
-        Ui.logo(cx - 19, ly - 19, 38);
+        Ui.circle(cx + (int) (Math.cos(a) * 23), ly + (int) (Math.sin(a) * 23), 4, Ui.alpha(0xFF101016, in));
+        Ui.logo(cx - 15, ly - 15, 30);
 
         for (int i = 0; i < MAIN.length; i++) {
             boolean over = Ui.hit(mx, my, bx(), by(i) + yoff, BW, BH);
             hover[i] += ((over ? 1F : 0F) - hover[i]) * 0.3F;
             box(bx(), by(i) + yoff, BW, BH, hover[i], false);
-            Gfx.textC(MAIN[i], cx, by(i) + yoff + BH / 2F, 6.8F, 0xFFFFFFFF);
+            Gfx.textC(MAIN[i], cx, by(i) + yoff + BH / 2F, 5.8F, 0xFFFFFFFF);
         }
 
-        Gfx.text("ARFA CLIENT 1.8.9 (v2.0)", 8, VH - 9, 6F, 0x99FFFFFF);
-        Gfx.textR("Copyright Mojang AB. Do not distribute!", vw - 8, VH - 9, 6F, 0x99FFFFFF);
+        Gfx.text("ARFA CLIENT 1.8.9 (v2.0)", 8, VH - 8, 5.2F, 0x99FFFFFF);
+        Gfx.textR("Copyright Mojang AB. Do not distribute!", vw - 8, VH - 8, 5.2F, 0x99FFFFFF);
     }
 
     @Override
