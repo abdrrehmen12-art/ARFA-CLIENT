@@ -1,7 +1,11 @@
 package com.fpsclient;
 
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.nio.file.Files;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.lang.reflect.Field;
 
 import javax.imageio.ImageIO;
@@ -27,6 +31,34 @@ public class Skins {
     private static boolean applied;
     private static int counter, texId;
 
+    /** Your own skin file as bytes, for ArfaNet to upload (null when none / not enabled). */
+    static volatile byte[] mineBytes;
+    static volatile boolean mineSlim;
+
+    /** Skins of other ARFA players, filled by ArfaNet's thread, turned into textures here. */
+    private static class Remote {
+        volatile byte[] png;
+        volatile boolean slim;
+        byte[] builtFrom;
+        ResourceLocation tex;
+    }
+    private static final Map<String, Remote> remote = new ConcurrentHashMap<String, Remote>();
+
+    /** Called from the network thread. */
+    static void offer(String name, byte[] png, boolean slim) {
+        Remote r = remote.get(name.toLowerCase());
+        if (r == null) {
+            r = new Remote();
+            remote.put(name.toLowerCase(), r);
+        }
+        r.slim = slim;
+        r.png = png;
+    }
+
+    static boolean has(String name) {
+        return remote.containsKey(name.toLowerCase());
+    }
+
     private static void findFields() {
         if (fieldsTried) return;
         fieldsTried = true;
@@ -50,32 +82,50 @@ public class Skins {
                 im.setRGB(x2 + w - 1 - i, y2 + j, im.getRGB(x1 + i, y1 + j));
     }
 
+    /** Turns a 64x64 / 64x32 skin into a 64x64 image, or null if the size is wrong. */
+    static BufferedImage prepare(BufferedImage src) {
+        if (src == null || src.getWidth() != 64 || (src.getHeight() != 64 && src.getHeight() != 32)) return null;
+        BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        img.getGraphics().drawImage(src, 0, 0, null);
+        if (src.getHeight() == 32) {
+            flip(img, 4, 16, 4, 4, 20, 48);  flip(img, 8, 16, 4, 4, 24, 48);
+            flip(img, 0, 20, 4, 12, 24, 52); flip(img, 4, 20, 4, 12, 20, 52);
+            flip(img, 8, 20, 4, 12, 16, 52); flip(img, 12, 20, 4, 12, 28, 52);
+            flip(img, 44, 16, 4, 4, 36, 48); flip(img, 48, 16, 4, 4, 40, 48);
+            flip(img, 40, 20, 4, 12, 40, 52); flip(img, 44, 20, 4, 12, 36, 52);
+            flip(img, 48, 20, 4, 12, 32, 52); flip(img, 52, 20, 4, 12, 44, 52);
+        }
+        return img;
+    }
+
     /** Loads the png if it changed. Returns false when there is no usable file. */
     private static boolean load(Minecraft mc) {
         try {
             File dir = new File(mc.mcDataDir, "arfa");
             if (!dir.exists()) dir.mkdirs();
-            File f = new File(dir, "skin.png");
+            File f = null;
             boolean s = false;
-            if (!f.exists()) {
+            String sel = Settings.skinFile;
+            if (sel != null && !sel.isEmpty()) {
+                File c = new File(new File(dir, "skins"), sel);
+                if (c.isFile()) {
+                    f = c;
+                    s = sel.toLowerCase().endsWith("_slim.png");
+                }
+            }
+            if (f == null) f = new File(dir, "skin.png");
+            if (f != null && !f.exists()) {
                 f = new File(dir, "skin_slim.png");
                 s = true;
             }
             if (!f.exists()) return false;
             long stamp = f.lastModified();
             if (tex != null && stamp == loadedStamp && f.getPath().equals(loadedPath)) return true;
-            BufferedImage src = ImageIO.read(f);
-            if (src == null || src.getWidth() != 64 || (src.getHeight() != 64 && src.getHeight() != 32)) return false;
-            BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
-            img.getGraphics().drawImage(src, 0, 0, null);
-            if (src.getHeight() == 32) {
-                flip(img, 4, 16, 4, 4, 20, 48);  flip(img, 8, 16, 4, 4, 24, 48);
-                flip(img, 0, 20, 4, 12, 24, 52); flip(img, 4, 20, 4, 12, 20, 52);
-                flip(img, 8, 20, 4, 12, 16, 52); flip(img, 12, 20, 4, 12, 28, 52);
-                flip(img, 44, 16, 4, 4, 36, 48); flip(img, 48, 16, 4, 4, 40, 48);
-                flip(img, 40, 20, 4, 12, 40, 52); flip(img, 44, 20, 4, 12, 36, 52);
-                flip(img, 48, 20, 4, 12, 32, 52); flip(img, 52, 20, 4, 12, 44, 52);
-            }
+            byte[] bytes = Files.readAllBytes(f.toPath());
+            BufferedImage img = prepare(ImageIO.read(new ByteArrayInputStream(bytes)));
+            if (img == null) return false;
+            mineBytes = bytes;
+            mineSlim = s;
             tex = mc.getTextureManager().getDynamicTextureLocation("arfa_skin" + (texId++), new DynamicTexture(img));
             loadedStamp = stamp;
             loadedPath = f.getPath();
@@ -99,6 +149,8 @@ public class Skins {
             if (net == null || skinField == null) return;
             NetworkPlayerInfo info = net.getPlayerInfo(mc.thePlayer.getUniqueID());
             if (info == null) return;
+            if (!Settings.customSkin) mineBytes = null;
+            applyRemote(mc, net);
             if (Settings.customSkin && load(mc)) {
                 if (skinField.get(info) != tex) skinField.set(info, tex);
                 if (typeField != null) typeField.set(info, slim ? "slim" : "default");
@@ -111,6 +163,34 @@ public class Skins {
                 applied = false;
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void applyRemote(Minecraft mc, NetHandlerPlayClient net) {
+        if (!Settings.onlineLogos) return;
+        String me = mc.thePlayer.getName();
+        for (Map.Entry<String, Remote> e : remote.entrySet()) {
+            if (e.getKey().equalsIgnoreCase(me)) continue;
+            Remote r = e.getValue();
+            byte[] png = r.png;
+            if (png == null) continue;
+            try {
+                if (png != r.builtFrom) {
+                    BufferedImage img = prepare(ImageIO.read(new ByteArrayInputStream(png)));
+                    r.builtFrom = png;
+                    if (img == null) {
+                        r.tex = null;
+                    } else {
+                        r.tex = mc.getTextureManager().getDynamicTextureLocation("arfa_skin" + (texId++), new DynamicTexture(img));
+                    }
+                }
+                if (r.tex == null) continue;
+                NetworkPlayerInfo info = net.getPlayerInfo(e.getKey());
+                if (info == null) continue;
+                if (skinField.get(info) != r.tex) skinField.set(info, r.tex);
+                if (typeField != null) typeField.set(info, r.slim ? "slim" : "default");
+            } catch (Throwable ignored) {
+            }
         }
     }
 }

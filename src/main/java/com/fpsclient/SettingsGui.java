@@ -257,6 +257,7 @@ public class SettingsGui extends ArfaScreen {
             if (id == A_HUD) mc.displayGuiScreen(new HudEditorGui());
             else if (id == A_EMOTES) mc.displayGuiScreen(new EmoteGui());
             else if (id == A_BOOST) { BoostTweaks.apply(); boosted = true; }
+            else if (id == 18) mc.displayGuiScreen(new SkinGui());
             else flip(id);
             return;
         }

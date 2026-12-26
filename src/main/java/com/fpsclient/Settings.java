@@ -24,6 +24,7 @@ public class Settings {
     public static boolean showPotions = true;
     public static boolean customCrosshair = true;
     public static boolean customSkin = false;
+    public static String skinFile = "";
 
     /** Address of your ARFA presence server, e.g. "https://arfa.example.com". Empty = feature off. */
     public static final String DEFAULT_API = "";
@@ -59,6 +60,7 @@ public class Settings {
         showPotions = cfg.get("hud", "showPotions", true).getBoolean();
         customCrosshair = cfg.get("hud", "customCrosshair", true).getBoolean();
         customSkin = cfg.get("hud", "customSkin", false).getBoolean();
+        skinFile = cfg.get("hud", "skinFile", "").getString().trim();
         apiUrl = cfg.get("online", "apiUrl", DEFAULT_API).getString().trim();
         for (int i = 0; i < Hud.COUNT; i++) {
             x[i] = cfg.get("layout", "x" + i, DEF_X[i]).getInt();
@@ -89,6 +91,7 @@ public class Settings {
         cfg.get("hud", "showPotions", true).set(showPotions);
         cfg.get("hud", "customCrosshair", true).set(customCrosshair);
         cfg.get("hud", "customSkin", false).set(customSkin);
+        cfg.get("hud", "skinFile", "").set(skinFile);
         for (int i = 0; i < Hud.COUNT; i++) {
             cfg.get("layout", "x" + i, DEF_X[i]).set(x[i]);
             cfg.get("layout", "y" + i, DEF_Y[i]).set(y[i]);
