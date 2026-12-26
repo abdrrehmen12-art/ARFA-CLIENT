@@ -40,13 +40,9 @@ public class AbdoMainMenu extends ArfaScreen {
         int x = px(), y = py() + yoff;
         Ui.rrect(x, y, x + PW, y + PH, 8, Ui.alpha(0xC0101016, in));
 
-        // logo ring
+        // logo
         int ly = y + 36;
-        Ui.circle(cx, ly, 24, Ui.alpha(0xFFB04DFF, in));
-        Ui.circle(cx, ly, 22, Ui.alpha(0xFF101016, in));
-        double a = t * 1.1;
-        Ui.circle(cx + (int) (Math.cos(a) * 23), ly + (int) (Math.sin(a) * 23), 4, Ui.alpha(0xFF101016, in));
-        Ui.logo(cx - 15, ly - 15, 30);
+        Ui.logo(cx - 19, ly - 19, 38);
 
         for (int i = 0; i < MAIN.length; i++) {
             boolean over = Ui.hit(mx, my, bx(), by(i) + yoff, BW, BH);
@@ -56,6 +52,7 @@ public class AbdoMainMenu extends ArfaScreen {
         }
 
         Gfx.text("ARFA CLIENT 1.8.9 (v2.0)", 8, VH - 8, 5.2F, 0x99FFFFFF);
+        Gfx.textC("MADE BY ARFA_1K", vw / 2F, VH - 8, 5.6F, 0xCCC9A6FF);
         Gfx.textR("Copyright Mojang AB. Do not distribute!", vw - 8, VH - 8, 5.2F, 0x99FFFFFF);
     }
 
