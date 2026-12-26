@@ -83,6 +83,7 @@ public class FpsClientMod {
         FreeLook.update(mc);
         ArfaNet.tick(mc);
         Capes.tick(mc);
+        Skins.tick(mc);
         Extras.tick(mc);
 
         if (keyToggleSprint.isPressed()) {
