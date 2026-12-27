@@ -85,6 +85,7 @@ public class FpsClientMod {
         Capes.tick(mc);
         Skins.tick(mc);
         Extras.tick(mc);
+        UltraBoost.tick(mc);
 
         if (keyToggleSprint.isPressed()) {
             Settings.toggleSprint = !Settings.toggleSprint;

@@ -15,12 +15,12 @@ public class SettingsGui extends ArfaScreen {
     private static final String[] NAMES = {
             "FPS", "CPS", "Keystrokes", "Toggle Sprint", "1.7 Animations", "No Hurt Cam",
             "Own Nametag", "ARFA Logos", "ARFA Cape", "Hide Far Entities", "Coordinates", "Ping Display",
-            "Armor HUD", "Zoom (hold C)", "Fullbright", "Clock", "Potion Effects", "Crosshair", "Custom Skin"};
+            "Armor HUD", "Zoom (hold C)", "Fullbright", "Clock", "Potion Effects", "Crosshair", "Custom Skin", "Ultra Boost"};
 
     /** Card order on screen. */
-    private static final int ORDER_SIZE = 22;
+    private static final int ORDER_SIZE = 23;
     private static final int[] ORDER = {
-            0, 1, 2, 10, 11, 12, 15, 16, 17, 3, 4, 5, 13, 14, 6, 7, 8, 18, 9, A_HUD, A_EMOTES, A_BOOST};
+            0, 1, 2, 10, 11, 12, 15, 16, 17, 3, 4, 5, 13, 14, 6, 7, 8, 18, 9, 19, A_HUD, A_EMOTES, A_BOOST};
 
     private int px, py, pw, ph;
     private final float[] hov = new float[ORDER_SIZE];
@@ -57,6 +57,7 @@ public class SettingsGui extends ArfaScreen {
             case 15: return Settings.showClock;
             case 16: return Settings.showPotions;
             case 17: return Settings.customCrosshair;
+            case 19: return Settings.ultraBoost;
             default: return Settings.customSkin;
         }
     }
@@ -81,6 +82,7 @@ public class SettingsGui extends ArfaScreen {
             case 15: Settings.showClock = !Settings.showClock; break;
             case 16: Settings.showPotions = !Settings.showPotions; break;
             case 17: Settings.customCrosshair = !Settings.customCrosshair; break;
+            case 19: Settings.ultraBoost = !Settings.ultraBoost; break;
             default: Settings.customSkin = !Settings.customSkin; break;
         }
         Settings.save();
@@ -101,6 +103,7 @@ public class SettingsGui extends ArfaScreen {
             case A_EMOTES: return 19;
             case A_BOOST: return 20;
             case 18: return 6;
+            case 19: return 20;
             default: return id;
         }
     }
