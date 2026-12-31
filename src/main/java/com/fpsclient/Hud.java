@@ -24,8 +24,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /** HUD elements: FPS, CPS, keystrokes, sprint status. Positions come from Settings. */
 public class Hud {
-    public static final int FPS = 0, CPS = 1, KEYS = 2, SPRINT = 3, COORDS = 4, PING = 5, ARMOR = 6, CLOCK = 7, POTIONS = 8, COUNT = 9;
-    public static final String[] NAMES = {"FPS", "CPS", "Keystrokes", "Sprint", "Coordinates", "Ping", "Armor", "Clock", "Potions"};
+    public static final int FPS = 0, CPS = 1, KEYS = 2, SPRINT = 3, COORDS = 4, PING = 5, ARMOR = 6, CLOCK = 7, POTIONS = 8,
+            DIRECTION = 9, SPEED = 10, DAYS = 11, SERVER = 12, REACH = 13, COUNT = 14;
+    public static final String[] NAMES = {"FPS", "CPS", "Keystrokes", "Sprint", "Coordinates", "Ping", "Armor", "Clock", "Potions",
+            "Direction", "Speed", "Day Counter", "Server", "Reach"};
 
     private static final Deque<Long> leftClicks = new ArrayDeque<Long>();
     private static final Deque<Long> rightClicks = new ArrayDeque<Long>();
@@ -64,6 +66,11 @@ public class Hud {
             case ARMOR: return Settings.armorHud;
             case CLOCK: return Settings.showClock;
             case POTIONS: return Settings.showPotions;
+            case DIRECTION: return Settings.showDirection;
+            case SPEED: return Settings.showSpeed;
+            case DAYS: return Settings.showDays;
+            case SERVER: return Settings.showServer;
+            case REACH: return Settings.showReach;
             default: return Settings.toggleSprint;
         }
     }
@@ -88,6 +95,29 @@ public class Hud {
                 }
                 return ping > 0 ? "Ping: " + ping + " ms" : "Ping: --";
             }
+            case DIRECTION: {
+                EntityPlayer p = Minecraft.getMinecraft().thePlayer;
+                if (p == null) return "Facing: --";
+                float yaw = ((p.rotationYaw % 360F) + 360F) % 360F;
+                String[] dir = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+                return "Facing: " + dir[((int) ((yaw + 22.5F) / 45F)) % 8];
+            }
+            case SPEED: {
+                EntityPlayer p = Minecraft.getMinecraft().thePlayer;
+                if (p == null) return "Speed: 0.0 b/s";
+                double dx = p.posX - p.prevPosX, dz = p.posZ - p.prevPosZ;
+                return String.format("Speed: %.1f b/s", Math.sqrt(dx * dx + dz * dz) * 20.0D);
+            }
+            case DAYS: {
+                Minecraft m = Minecraft.getMinecraft();
+                long t = m.theWorld == null ? 0L : m.theWorld.getTotalWorldTime();
+                return "Day: " + (t / 24000L + 1L);
+            }
+            case SERVER: {
+                Minecraft m = Minecraft.getMinecraft();
+                return m.getCurrentServerData() != null ? m.getCurrentServerData().serverIP : "Singleplayer";
+            }
+            case REACH: return Reach.text();
             default: return "[Sprinting (Toggled)]";
         }
     }

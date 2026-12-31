@@ -51,6 +51,8 @@ public class FpsClientMod {
         MinecraftForge.EVENT_BUS.register(new Hud());
         MinecraftForge.EVENT_BUS.register(new Emotes());
         MinecraftForge.EVENT_BUS.register(new Crosshair());
+        MinecraftForge.EVENT_BUS.register(new Reach());
+        MinecraftForge.EVENT_BUS.register(new BlockOverlay());
         MinecraftForge.EVENT_BUS.register(new FlatSkin());
         MinecraftForge.EVENT_BUS.register(new Nametag());
         NoHurtCam noHurt = new NoHurtCam();
@@ -75,6 +77,7 @@ public class FpsClientMod {
             if (Settings.toggleSprint && mc.thePlayer != null && mc.currentScreen == null) {
                 KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), true);
             }
+            Extras.sneakTick(mc);
             return;
         }
 
@@ -85,7 +88,6 @@ public class FpsClientMod {
         Capes.tick(mc);
         Skins.tick(mc);
         Extras.tick(mc);
-        UltraBoost.tick(mc);
 
         if (keyToggleSprint.isPressed()) {
             Settings.toggleSprint = !Settings.toggleSprint;
